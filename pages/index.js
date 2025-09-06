@@ -1,131 +1,90 @@
 import Head from 'next/head';
-import styles from '../styles/Home.module.css';
+import { useState } from 'react';
+import { useRouter } from 'next/router';
+import { useFormData } from '../context/FormContext';
 
 export default function Home() {
+  const { data, update } = useFormData();
+  const router = useRouter();
+  const [local, setLocal] = useState({
+    firstName: data.firstName || '',
+    lastName: data.lastName || '',
+    email: data.email || '',
+    notes: data.notes || '',
+  });
+
+  function onChange(e) {
+    const { name, value } = e.target;
+    setLocal((p) => ({ ...p, [name]: value }));
+  }
+
+  function onSubmit(e) {
+    e.preventDefault();
+    update(local);
+  router.push('/consent');
+  }
+
   return (
-    <div className={styles.container}>
+    <>
       <Head>
-        <title>Create Next App</title>
-        <link rel="icon" href="/favicon.ico" />
+        <title>Landing | System</title>
       </Head>
+      <section className="space-y-6">
+        <h1 className="text-3xl font-bold">System</h1>
+        <p className="text-gray-600">Enter your basic details to begin, then proceed to consent form.</p>
 
-      <main>
-        <h1 className={styles.title}>
-          Welcome to <a href="https://nextjs.org">Next.js!</a>
-        </h1>
+        <form onSubmit={onSubmit} className="bg-white border rounded p-4 space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm mb-1">First Name</label>
+              <input
+                name="firstName"
+                value={local.firstName}
+                onChange={onChange}
+                className="w-full rounded border px-3 py-2"
+                required
+              />
+            </div>
+            <div>
+              <label className="block text-sm mb-1">Last Name</label>
+              <input
+                name="lastName"
+                value={local.lastName}
+                onChange={onChange}
+                className="w-full rounded border px-3 py-2"
+                required
+              />
+            </div>
+          </div>
 
-        <p className={styles.description}>
-          Get started by editing <code>pages/index.js</code>
-        </p>
+          <div>
+            <label className="block text-sm mb-1">Email</label>
+            <input
+              name="email"
+              type="email"
+              value={local.email}
+              onChange={onChange}
+              className="w-full rounded border px-3 py-2"
+              required
+            />
+          </div>
 
-        <div className={styles.grid}>
-          <a href="https://nextjs.org/docs" className={styles.card}>
-            <h3>Documentation &rarr;</h3>
-            <p>Find in-depth information about Next.js features and API.</p>
-          </a>
+          <div>
+            <label className="block text-sm mb-1">Notes</label>
+            <textarea
+              name="notes"
+              value={local.notes}
+              onChange={onChange}
+              className="w-full rounded border px-3 py-2 min-h-[100px]"
+              placeholder="Describe your concern..."
+            />
+          </div>
 
-          <a href="https://nextjs.org/learn" className={styles.card}>
-            <h3>Learn &rarr;</h3>
-            <p>Learn about Next.js in an interactive course with quizzes!</p>
-          </a>
-
-          <a
-            href="https://github.com/vercel/next.js/tree/canary/examples"
-            className={styles.card}
-          >
-            <h3>Examples &rarr;</h3>
-            <p>Discover and deploy boilerplate example Next.js projects.</p>
-          </a>
-
-          <a
-            href="https://vercel.com/import?filter=next.js&utm_source=create-next-app&utm_medium=default-template&utm_campaign=create-next-app"
-            className={styles.card}
-          >
-            <h3>Deploy &rarr;</h3>
-            <p>
-              Instantly deploy your Next.js site to a public URL with Vercel.
-            </p>
-          </a>
-        </div>
-      </main>
-
-      <footer>
-        <a
-          href="https://vercel.com?utm_source=create-next-app&utm_medium=default-template&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Powered by{' '}
-          <img src="/vercel.svg" alt="Vercel" className={styles.logo} />
-        </a>
-      </footer>
-
-      <style jsx>{`
-        main {
-          padding: 5rem 0;
-          flex: 1;
-          display: flex;
-          flex-direction: column;
-          justify-content: center;
-          align-items: center;
-        }
-        footer {
-          width: 100%;
-          height: 100px;
-          border-top: 1px solid #eaeaea;
-          display: flex;
-          justify-content: center;
-          align-items: center;
-        }
-        footer img {
-          margin-left: 0.5rem;
-        }
-        footer a {
-          display: flex;
-          justify-content: center;
-          align-items: center;
-          text-decoration: none;
-          color: inherit;
-        }
-        code {
-          background: #fafafa;
-          border-radius: 5px;
-          padding: 0.75rem;
-          font-size: 1.1rem;
-          font-family:
-            Menlo,
-            Monaco,
-            Lucida Console,
-            Liberation Mono,
-            DejaVu Sans Mono,
-            Bitstream Vera Sans Mono,
-            Courier New,
-            monospace;
-        }
-      `}</style>
-
-      <style jsx global>{`
-        html,
-        body {
-          padding: 0;
-          margin: 0;
-          font-family:
-            -apple-system,
-            BlinkMacSystemFont,
-            Segoe UI,
-            Roboto,
-            Oxygen,
-            Ubuntu,
-            Cantarell,
-            Fira Sans,
-            Droid Sans,
-            Helvetica Neue,
-            sans-serif;
-        }
-        * {
-          box-sizing: border-box;
-        }
-      `}</style>
-    </div>
+          <div className="flex gap-3">
+            <button type="submit" className="px-4 py-2 rounded bg-blue-600 text-white">Continue to Consent</button>
+          </div>
+        </form>
+      </section>
+    </>
   );
 }
